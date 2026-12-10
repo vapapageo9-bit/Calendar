@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: gr-presidency-calendar
+    runtime: node
+    plan: starter          # ο μόνιμος δίσκος απαιτεί πληρωμένο plan
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: EDIT_PASSWORD
+        sync: false        # θα το ορίσεις στο dashboard
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: calendar-data
+      mountPath: /var/data
+      sizeGB: 1

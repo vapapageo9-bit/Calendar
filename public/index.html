@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ημερολόγιο Ελληνικής Προεδρίας 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d2b52;--paper:#f6f7f9;--card:#fff;--line:#d5dae3;--muted:#5b6678;--ink:#16202f;--blue:#0d5eaf}
+@media (prefers-color-scheme:dark){:root{--paper:#0e1522;--card:#151e2f;--line:#2a364c;--muted:#9aa6bb;--ink:#e8edf6;--navy:#1a3a6b}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 "Public Sans",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:18px;font-weight:700}
+header small{display:block;font-weight:400;opacity:.75;font-size:12px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.danger{color:#c0392b;border-color:#c0392b;background:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.ev:focus-visible{outline:2px solid #4da3ff;outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+main{padding:0 20px 30px;overflow-x:auto}
+.cal{min-width:760px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mname{font-size:20px;font-weight:700;margin:6px 0 10px}
+.dow,.week{display:grid;grid-template-columns:repeat(7,1fr)}
+.dow div{padding:6px 8px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);background:var(--paper)}
+.week{position:relative;min-height:112px;border-bottom:1px solid var(--line)}
+.week:last-child{border-bottom:0}
+.bg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr)}
+.bg div{border-right:1px solid var(--line)}
+.bg div:last-child{border-right:0}
+.bg .out{background:var(--paper);opacity:.7}
+.bg .we{background:color-mix(in srgb,var(--paper) 60%,transparent)}
+.fg{position:relative;display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:min-content;row-gap:2px;padding-bottom:6px;pointer-events:none;grid-column:1/-1}
+.dn{padding:4px 8px;font-weight:600;font-size:12px;color:var(--muted)}
+.dn.today span{background:var(--blue);color:#fff;border-radius:10px;padding:1px 6px}
+.dn.out{opacity:.4}
+.ev{pointer-events:auto;margin:0 3px;padding:2px 7px;color:#fff;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-radius:4px;line-height:1.5}
+.ev.cl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
+.ev.cr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+.ev b{font-weight:600;margin-right:4px;opacity:.9}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:20px;width:min(440px,94vw)}
+dialog::backdrop{background:rgba(10,20,40,.5)}
+dialog h2{margin:0 0 12px;font-size:17px}
+label{display:block;margin:8px 0 3px;font-weight:600;font-size:12px;color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.acts{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+.acts .l{margin-right:auto}
+.ro dt{font-weight:600;color:var(--muted);font-size:12px;margin-top:8px}.ro dd{margin:0}
+#msg{padding:0 20px;color:#c0392b;min-height:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ελληνική Προεδρία του Συμβουλίου της ΕΕ<small>Ιούλιος – Δεκέμβριος 2027 · Telecom, Διάστημα, Ταχυδρομεία, Κυβερνοασφάλεια</small></h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button id="bExp">Εξαγωγή</button>
+    <button id="bImp" hidden>Εισαγωγή</button>
+    <button id="bNew" class="primary" hidden>+ Νέο event</button>
+    <button id="bLogin">Επεξεργασία</button>
+  </div>
+</header>
+<div class="bar"><div class="tabs" id="tabs"></div><div class="legend" id="legend"></div></div>
+<div id="msg" role="alert"></div>
+<main><div class="cal"><div class="dow" id="dow"></div><div id="weeks"></div></div></main>
+<input type="file" id="file" accept=".json" hidden>
+
+<dialog id="dlg"><form id="frm" method="dialog">
+  <h2 id="dTitle">Νέο event</h2>
+  <label for="fTitle">Τίτλος</label><input id="fTitle" required maxlength="200">
+  <label for="fType">Τύπος</label><select id="fType"></select>
+  <div class="row"><div><label for="fStart">Από</label><input type="date" id="fStart" required></div>
+  <div><label for="fEnd">Έως</label><input type="date" id="fEnd" required></div></div>
+  <div class="row"><div><label for="fTime">Ώρα (προαιρετικά)</label><input id="fTime" placeholder="10:00–13:00"></div>
+  <div><label for="fPlace">Τόπος</label><input id="fPlace" placeholder="Βρυξέλλες"></div></div>
+  <label for="fNotes">Σημειώσεις</label><textarea id="fNotes" rows="3"></textarea>
+  <div class="acts"><button type="button" class="danger l" id="bDel">Διαγραφή</button>
+  <button type="button" id="bCancel">Άκυρο</button><button class="primary" id="bSave" type="submit">Αποθήκευση</button></div>
+</form></dialog>
+<dialog id="view"><h2 id="vTitle"></h2><dl class="ro" id="vBody"></dl>
+  <div class="acts"><button id="vEdit" hidden>Επεξεργασία</button><button id="vClose">Κλείσιμο</button></div></dialog>
+
+<script>
+const TYPES = { // άλλαξε εδώ ονόματα/χρώματα
+  telecom:{name:'Telecom',color:'#1f6fd6'},
+  space:{name:'Διάστημα (Space)',color:'#7a3fd1'},
+  postal:{name:'Ταχυδρομεία (Postal)',color:'#c97200'},
+  cyber:{name:'Κυβερνοασφάλεια (Cyber)',color:'#c2255c'},
+  other:{name:'Άλλο',color:'#4d5b6b'}
+};
+const FROM='2027-07-01', TO='2027-12-31';
+const MONTHS=['Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
+const $=id=>document.getElementById(id);
+let events=[], month=6, pw=sessionStorage.getItem('pw')||'', editing=null;
+
+const D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const S=d=>d.toISOString().slice(0,10);
+const add=(d,n)=>new Date(d.getTime()+n*864e5);
+const fmt=s=>D(s).toLocaleDateString('el-GR',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const todayS=new Date().toLocaleDateString('sv-SE');
+
+async function api(method,url,body){
+  const r=await fetch(url,{method,headers:{'Content-Type':'application/json','x-edit-password':pw},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){pw='';sessionStorage.removeItem('pw');syncUI();throw new Error('Λάθος ή λήξη κωδικού. Πάτησε «Επεξεργασία».');}
+  if(!r.ok)throw new Error('Σφάλμα διακομιστή ('+r.status+')');
+  return r.json();
+}
+const err=e=>{$('msg').textContent=e.message||e;setTimeout(()=>$('msg').textContent='',6000)};
+async function load(){try{events=await (await fetch('/api/events')).json();render()}catch(e){err('Αδυναμία φόρτωσης events.')}}
+
+function syncUI(){const on=!!pw;$('bNew').hidden=!on;$('bImp').hidden=!on;$('bLogin').textContent=on?'Έξοδος':'Επεξεργασία'}
+
+function render(){
+  $('tabs').innerHTML=MONTHS.map((m,i)=>`<button class="${i+6===month?'on':''}" data-m="${i+6}">${m}</button>`).join('');
+  $('legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.color}"></i>${t.name}</span>`).join('');
+  $('dow').innerHTML=['Δευ','Τρι','Τετ','Πεμ','Παρ','Σαβ','Κυρ'].map(d=>`<div>${d}</div>`).join('');
+  const first=new Date(Date.UTC(2027,month,1)), last=new Date(Date.UTC(2027,month+1,0));
+  let cur=add(first,-((first.getUTCDay()+6)%7));
+  let html='';
+  while(cur<=last){
+    const ws=S(cur), we=S(add(cur,6));
+    const evs=events.filter(e=>e.start<=we&&e.end>=ws)
+      .sort((a,b)=>a.start.localeCompare(b.start)||b.end.localeCompare(a.end)||a.title.localeCompare(b.title));
+    const lanes=[]; const placed=[];
+    for(const e of evs){
+      const c0=Math.max(0,(D(e.start)-D(ws))/864e5), c1=Math.min(6,(D(e.end)-D(ws))/864e5);
+      let l=lanes.findIndex(end=>end<c0); if(l<0){l=lanes.length;lanes.push(-1)}
+      lanes[l]=c1; placed.push({e,c0,c1,l});
+    }
+    let bg='',nums='';
+    for(let i=0;i<7;i++){
+      const ds=S(add(cur,i)), dm=add(cur,i).getUTCMonth()!==month, outR=ds<FROM||ds>TO;
+      bg+=`<div class="${dm||outR?'out':i>4?'we':''}" data-d="${ds}" ${outR?'data-no="1"':''}></div>`;
+      nums+=`<div class="dn ${dm?'out':''} ${ds===todayS?'today':''}" style="grid-column:${i+1};grid-row:1"><span>${add(cur,i).getUTCDate()}</span></div>`;
+    }
+    const evh=placed.map(({e,c0,c1,l})=>{
+      const t=TYPES[e.type]||TYPES.other;
+      const cl=e.start<ws, cr=e.end>we;
+      return `<div class="ev ${cl?'cl':''} ${cr?'cr':''}" tabindex="0" role="button" data-id="${e.id}" style="grid-column:${c0+1}/${c1+2};grid-row:${l+2};background:${t.color}" title="${esc(e.title)}">${e.time&&!cl?`<b>${esc(e.time.split('–')[0])}</b>`:''}${esc(e.title)}</div>`;
+    }).join('');
+    html+=`<div class="week"><div class="bg">${bg}</div><div class="fg">${nums}${evh}</div></div>`;
+    cur=add(cur,7);
+  }
+  $('weeks').innerHTML=`<div class="mname" style="padding:10px 12px 0;margin:0">${MONTHS[month-6]} 2027</div>`+html;
+}
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+$('tabs').onclick=e=>{const m=e.target.dataset.m;if(m){month=+m;render()}};
+$('weeks').onclick=e=>{
+  const ev=e.target.closest('.ev');
+  if(ev)return openEvent(ev.dataset.id);
+  const bgc=e.target.closest('.bg div');
+};
+$('weeks').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('ev'))openEvent(e.target.dataset.id)};
+// click on empty day (bg is under fg: fg has pointer-events none, so clicks reach bg)
+$('weeks').addEventListener('dblclick',e=>{
+  const c=e.target.closest('.bg div'); if(c&&pw&&!c.dataset.no)openForm(null,c.dataset.d);
+});
+
+function openEvent(id){
+  const e=events.find(x=>x.id===id); if(!e)return;
+  if(pw)return openForm(e);
+  const t=TYPES[e.type]||TYPES.other;
+  $('vTitle').textContent=e.title;
+  $('vBody').innerHTML=`<dt>Τύπος</dt><dd style="color:${t.color};font-weight:600">${t.name}</dd>
+   <dt>Ημερομηνία</dt><dd>${fmt(e.start)}${e.end!==e.start?' → '+fmt(e.end):''}</dd>
+   ${e.time?`<dt>Ώρα</dt><dd>${esc(e.time)}</dd>`:''}${e.place?`<dt>Τόπος</dt><dd>${esc(e.place)}</dd>`:''}
+   ${e.notes?`<dt>Σημειώσεις</dt><dd style="white-space:pre-wrap">${esc(e.notes)}</dd>`:''}`;
+  $('view').showModal();
+}
+$('vClose').onclick=()=>$('view').close();
+
+function openForm(e,date){
+  editing=e;
+  $('dTitle').textContent=e?'Επεξεργασία event':'Νέο event';
+  $('fType').innerHTML=Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('');
+  $('fTitle').value=e?e.title:''; $('fType').value=e?e.type:'telecom';
+  const d=date||(e&&e.start)||(S(new Date(Date.UTC(2027,month,1))));
+  $('fStart').value=e?e.start:d; $('fEnd').value=e?e.end:d;
+  $('fStart').min=$('fEnd').min=FROM; $('fStart').max=$('fEnd').max=TO;
+  $('fTime').value=e?e.time:''; $('fPlace').value=e?e.place:''; $('fNotes').value=e?e.notes:'';
+  $('bDel').hidden=!e; $('dlg').showModal();
+}
+$('fStart').onchange=()=>{if($('fEnd').value<$('fStart').value)$('fEnd').value=$('fStart').value};
+$('bCancel').onclick=()=>$('dlg').close();
+$('frm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const b={title:$('fTitle').value,type:$('fType').value,start:$('fStart').value,end:$('fEnd').value,
+    time:$('fTime').value,place:$('fPlace').value,notes:$('fNotes').value};
+  try{
+    if(editing){const u=await api('PUT','/api/events/'+editing.id,b);events=events.map(x=>x.id===u.id?u:x)}
+    else events.push(await api('POST','/api/events',b));
+    $('dlg').close();render();
+  }catch(e){err(e)}
+};
+$('bDel').onclick=async()=>{
+  if(!confirm('Διαγραφή αυτού του event;'))return;
+  try{await api('DELETE','/api/events/'+editing.id);events=events.filter(x=>x.id!==editing.id);$('dlg').close();render()}catch(e){err(e)}
+};
+$('bNew').onclick=()=>openForm(null);
+$('bLogin').onclick=async()=>{
+  if(pw){pw='';sessionStorage.removeItem('pw');syncUI();return}
+  const p=prompt('Κωδικός επεξεργασίας:'); if(!p)return;
+  const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})});
+  if(r.ok){pw=p;sessionStorage.setItem('pw',p);syncUI()}else err('Λάθος κωδικός.');
+};
+$('bExp').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(events,null,2)],{type:'application/json'}));
+  a.download='calendar-backup-'+todayS+'.json';a.click();
+};
+$('bImp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(!confirm('Η εισαγωγή αντικαθιστά ΟΛΑ τα υπάρχοντα events. Συνέχεια;'))return;
+  try{await api('POST','/api/import',JSON.parse(await f.text()));await load()}catch(x){err(x)}
+  e.target.value='';
+};
+syncUI(); load();
+</script>
+</body>
+</html>
